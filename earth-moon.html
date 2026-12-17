@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>South Magnetic Pole</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0c1220; overflow: hidden; }
+    canvas { display: block; }
+    #hud {
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      z-index: 2;
+      max-width: 460px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      padding: 12px 14px 10px;
+      pointer-events: auto;
+      background: rgba(12, 18, 32, 0.88);
+      border: 1px solid rgba(147, 162, 184, 0.28);
+      border-radius: 10px;
+      color: #e7eef8;
+      font-family: "Segoe UI", sans-serif;
+    }
+    h1 { margin: 0 0 8px; font-size: 16px; font-weight: 650; letter-spacing: 0.01em; }
+    p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: #c5d2e4; }
+    table { width: 100%; border-collapse: collapse; margin: 2px 0 8px; font-size: 12px; }
+    caption { caption-side: top; text-align: left; padding: 0 0 6px; color: #c5d2e4; font-size: 13px; }
+    th, td { padding: 3px 6px; border-bottom: 1px solid rgba(147, 162, 184, 0.25); }
+    th { color: #9aafc6; font-weight: 600; text-align: right; }
+    td { color: #e7eef8; text-align: right; font-variant-numeric: tabular-nums; }
+    th:first-child, td:first-child { text-align: left; }
+    tr.core td { color: #ffb4b0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 12px; color: #b7c6da; }
+    i { width: 14px; height: 4px; border-radius: 2px; flex: 0 0 auto; }
+    #hint {
+      position: absolute;
+      right: 16px;
+      bottom: 14px;
+      z-index: 2;
+      color: #93a2b8;
+      font: 12px "Segoe UI", sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <h1>South Magnetic Pole</h1>
+    <p id="place">2025 position from the World Magnetic Model.</p>
+    <table>
+      <caption>Dip below the horizontal, from Buderim straight to that depth.</caption>
+      <thead>
+        <tr>
+          <th>Depth</th>
+          <th>Geomagnetic axis</th>
+          <th>Magnetic pole</th>
+        </tr>
+      </thead>
+      <tbody id="dip-body"></tbody>
+    </table>
+    <ul>
+      <li><i style="background:#3ec6ff"></i>South Magnetic Pole, where the field is vertical</li>
+      <li><i style="background:#7b2cbf"></i>Geomagnetic dipole axis, 9.2° from the rotation axis</li>
+      <li><i style="background:#e8eef7"></i>Geographic axis</li>
+      <li><i style="background:#e10600"></i>Buderim to the core boundary under the magnetic pole</li>
+      <li><i style="background:#5b8cff"></i>North Magnetic Pole, 85.762° N, 139.298° E</li>
+      <li><i style="background:#3ddc97"></i>Drift, drawn long so it can be seen: about 9 km/year</li>
+    </ul>
+  </div>
+  <div id="hint">Drag to rotate · Scroll to zoom · Right-drag to pan</div>
+  <script src="three.min.js"></script>
+  <script src="OrbitControls.js"></script>
+  <script src="coastline.js"></script>
+  <script>
+    const EARTH_KM = 6371;
+    const CORE_KM = 3480;
+    const R = 100;
+    const CORE_R = R * CORE_KM / EARTH_KM;
+
+    const BUDERIM = { lat: -26.68443, lon: 153.05705 };
+    const SOUTH_MAGNETIC = { lat: -63.851, lon: 135.078 };
+    const NORTH_MAGNETIC = { lat: 85.762, lon: 139.298 };
+    const SOUTH_GEOMAGNETIC = { lat: -80.85, lon: 107.24 };
+    const NORTH_GEOMAGNETIC = { lat: 80.85, lon: -72.76 };
+    const SOUTH_MAGNETIC_2020 = { lat: -64.081, lon: 135.866 };
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c1220);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.rotateSpeed = 0.7;
+    controls.zoomSpeed = 0.8;
+    controls.minDistance = R * 1.15;
+    controls.maxDistance = R * 8;
+
+    function ll(lat, lon, radius) {
+      const phi = lat * Math.PI / 180;
+      const lam = lon * Math.PI / 180;
+      const c = Math.cos(phi);
+      return new THREE.Vector3(
+        radius * c * Math.cos(lam),
+        radius * Math.sin(phi),
+        -radius * c * Math.sin(lam)
+      );
+    }
+
+    function destination(lat, lon, bearingDeg, distanceKm) {
+      const delta = distanceKm / EARTH_KM;
+      const theta = bearingDeg * Math.PI / 180;
+      const phi1 = lat * Math.PI / 180;
+      const lam1 = lon * Math.PI / 180;
+      const phi2 = Math.asin(
+        Math.sin(phi1) * Math.cos(delta) + Math.cos(phi1) * Math.sin(delta) * Math.cos(theta)
+      );
+      const lam2 = lam1 + Math.atan2(
+        Math.sin(theta) * Math.sin(delta) * Math.cos(phi1),
+        Math.cos(delta) - Math.sin(phi1) * Math.sin(phi2)
+      );
+      return { lat: phi2 * 180 / Math.PI, lon: ((lam2 * 180 / Math.PI + 540) % 360) - 180 };
+    }
+
+    function initialBearing(a, b) {
+      const phi1 = a.lat * Math.PI / 180;
+      const phi2 = b.lat * Math.PI / 180;
+      const dLam = (b.lon - a.lon) * Math.PI / 180;
+      const y = Math.sin(dLam) * Math.cos(phi2);
+      const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLam);
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    function sight(from, toPoint) {
+      const origin = ll(from.lat, from.lon, R);
+      const chord = toPoint.clone().sub(origin);
+      const phi = from.lat * Math.PI / 180;
+      const lam = from.lon * Math.PI / 180;
+      const east = new THREE.Vector3(-Math.sin(lam), 0, -Math.cos(lam));
+      const north = new THREE.Vector3(
+        -Math.sin(phi) * Math.cos(lam),
+        Math.cos(phi),
+        Math.sin(phi) * Math.sin(lam)
+      );
+      const e = chord.dot(east);
+      const n = chord.dot(north);
+      const u = chord.dot(origin.clone().normalize());
+      return {
+        bearing: (Math.atan2(e, n) * 180 / Math.PI + 360) % 360,
+        dip: Math.atan2(-u, Math.hypot(e, n)) * 180 / Math.PI,
+        lengthKm: chord.length() / R * EARTH_KM
+      };
+    }
+
+    const gridMat = new THREE.LineBasicMaterial({ color: 0x3d4d66 });
+    const circleMat = new THREE.LineBasicMaterial({ color: 0x6d8cae });
+    for (let lat = -75; lat <= 75; lat += 15) {
+      const pts = [];
+      for (let lon = -180; lon <= 180; lon += 3) pts.push(ll(lat, lon, R * 1.002));
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+    }
+    const antarctic = [];
+    for (let lon = -180; lon <= 180; lon += 2) antarctic.push(ll(-66.563, lon, R * 1.004));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(antarctic), circleMat));
+    for (let lon = -180; lon < 180; lon += 15) {
+      const pts = [];
+      for (let lat = -90; lat <= 90; lat += 2) pts.push(ll(lat, lon, R * 1.002));
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+    }
+
+    function addTube(points, radius, material) {
+      if (points.length < 2) return;
+      const curve = points.length === 2
+        ? new THREE.LineCurve3(points[0], points[1])
+        : new THREE.CatmullRomCurve3(points, false, "catmullrom", 0);
+      const geom = new THREE.TubeGeometry(curve, Math.max(points.length - 1, 1), radius, 6, false);
+      scene.add(new THREE.Mesh(geom, material));
+    }
+
+    const landMat = new THREE.MeshBasicMaterial({ color: 0xe8eef7 });
+    ((window.COAST && window.COAST.features) || []).forEach(function (feature) {
+      const geom = feature.geometry;
+      if (!geom) return;
+      const lines = geom.type === "LineString" ? [geom.coordinates]
+        : geom.type === "MultiLineString" ? geom.coordinates
+        : [];
+      lines.forEach(function (coords) {
+        let run = [];
+        let prevLon = null;
+        function flush() {
+          addTube(run, 0.42, landMat);
+          run = [];
+        }
+        coords.forEach(function (pair) {
+          const lon = pair[0];
+          const lat = pair[1];
+          if (prevLon !== null && Math.abs(lon - prevLon) > 180) flush();
+          const p = ll(lat, lon, R * 1.012);
+          if (!run.length || run[run.length - 1].distanceToSquared(p) > 1e-6) run.push(p);
+          prevLon = lon;
+        });
+        flush();
+      });
+    });
+
+    const coreCount = 9000;
+    const corePositions = new Float32Array(coreCount * 3);
+    for (let i = 0; i < coreCount; i++) {
+      const y = 1 - (i / (coreCount - 1)) * 2;
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = Math.PI * (3 - Math.sqrt(5)) * i;
+      corePositions[i * 3] = CORE_R * Math.cos(theta) * ring;
+      corePositions[i * 3 + 1] = CORE_R * y;
+      corePositions[i * 3 + 2] = CORE_R * Math.sin(theta) * ring;
+    }
+    const coreGeom = new THREE.BufferGeometry();
+    coreGeom.setAttribute("position", new THREE.BufferAttribute(corePositions, 3));
+    scene.add(new THREE.Points(coreGeom, new THREE.PointsMaterial({
+      color: 0x8b93a1,
+      size: 0.55,
+      sizeAttenuation: true
+    })));
+
+    function marker(lat, lon, radius, color, size) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(size, 16, 12),
+        new THREE.MeshBasicMaterial({ color: color })
+      );
+      mesh.position.copy(ll(lat, lon, radius));
+      scene.add(mesh);
+      return mesh;
+    }
+
+    function label(text, lat, lon, radius, color) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 128;
+      const g = canvas.getContext("2d");
+      g.font = "600 46px Segoe UI, sans-serif";
+      g.fillStyle = color;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(text, 320, 64);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(canvas),
+        transparent: true,
+        depthTest: false
+      }));
+      sprite.position.copy(ll(lat, lon, radius));
+      sprite.scale.set(34, 6.8, 1);
+      scene.add(sprite);
+    }
+
+    const white = new THREE.MeshBasicMaterial({ color: 0xe8eef7 });
+    const purple = new THREE.MeshBasicMaterial({ color: 0x7b2cbf });
+    const cyan = new THREE.MeshBasicMaterial({ color: 0x3ec6ff });
+    const red = new THREE.MeshBasicMaterial({ color: 0xe10600 });
+    const green = new THREE.MeshBasicMaterial({ color: 0x3ddc97 });
+
+    addTube([ll(-90, 0, R), ll(90, 0, R)], 0.55, white);
+    addTube([ll(SOUTH_GEOMAGNETIC.lat, SOUTH_GEOMAGNETIC.lon, R), ll(NORTH_GEOMAGNETIC.lat, NORTH_GEOMAGNETIC.lon, R)], 0.85, purple);
+
+    const corePoint = ll(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, CORE_R);
+    const buderim = ll(BUDERIM.lat, BUDERIM.lon, R);
+    addTube([buderim, corePoint], 1.15, red);
+    addTube([ll(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, R), corePoint], 0.45, cyan);
+    addTube([
+      ll(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, R),
+      ll(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, R * 1.16)
+    ], 0.7, cyan);
+
+    const driftBearing = initialBearing(SOUTH_MAGNETIC_2020, SOUTH_MAGNETIC);
+    const arrowKm = 850;
+    const arrowPts = [];
+    for (let km = 0; km <= arrowKm; km += 50) {
+      const step = destination(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, driftBearing, km);
+      arrowPts.push(ll(step.lat, step.lon, R * 1.02));
+    }
+    addTube(arrowPts, 0.55, green);
+    const tip = arrowPts[arrowPts.length - 1];
+    const dir = tip.clone().sub(arrowPts[arrowPts.length - 2]).normalize();
+    const head = new THREE.Mesh(new THREE.ConeGeometry(1.5, 4.6, 12), green);
+    head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    head.position.copy(tip.clone().add(dir.clone().multiplyScalar(1.6)));
+    scene.add(head);
+
+    marker(-90, 0, R, 0xe8eef7, 1.5);
+    marker(90, 0, R, 0xe8eef7, 1.5);
+    marker(SOUTH_GEOMAGNETIC.lat, SOUTH_GEOMAGNETIC.lon, R, 0x7b2cbf, 1.7);
+    marker(NORTH_GEOMAGNETIC.lat, NORTH_GEOMAGNETIC.lon, R, 0x7b2cbf, 1.7);
+    marker(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, R * 1.02, 0x3ec6ff, 2.3);
+    marker(NORTH_MAGNETIC.lat, NORTH_MAGNETIC.lon, R, 0x5b8cff, 1.8);
+    marker(BUDERIM.lat, BUDERIM.lon, R, 0xf4d35e, 1.7);
+    marker(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, CORE_R, 0xe10600, 1.5);
+
+    label("Geographic S", -76, 158, R * 1.03, "#e8eef7");
+    label("Geomagnetic S", -73, 98, R * 1.03, "#d3b4ff");
+    label("Magnetic S", SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon + 16, R * 1.045, "#8adfff");
+    const driftLabel = destination(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, driftBearing, 480);
+    label("9 km/year", driftLabel.lat + 3, driftLabel.lon - 6, R * 1.08, "#8ef0c4");
+    label("Buderim", BUDERIM.lat + 4, BUDERIM.lon + 2, R * 1.08, "#f4d35e");
+
+    const dipDepths = [0, 1000, 2000, EARTH_KM - CORE_KM, 4000, EARTH_KM];
+    const dipBody = document.getElementById("dip-body");
+    dipDepths.forEach(function (depth) {
+      const radius = R * (EARTH_KM - depth) / EARTH_KM;
+      const axis = sight(BUDERIM, ll(SOUTH_GEOMAGNETIC.lat, SOUTH_GEOMAGNETIC.lon, radius));
+      const pole = sight(BUDERIM, ll(SOUTH_MAGNETIC.lat, SOUTH_MAGNETIC.lon, radius));
+      const row = document.createElement("tr");
+      if (depth === EARTH_KM - CORE_KM) row.className = "core";
+      const depthLabel = depth === EARTH_KM ? "Centre" : depth.toLocaleString("en-AU") + " km";
+      [depthLabel, axis.dip.toFixed(1) + "°", pole.dip.toFixed(1) + "°"].forEach(function (text) {
+        const cell = document.createElement("td");
+        cell.textContent = text;
+        row.appendChild(cell);
+      });
+      dipBody.appendChild(row);
+    });
+
+    document.getElementById("place").textContent =
+      "2025 South Magnetic Pole: 63.851° S, 135.078° E. Geomagnetic axis meets the surface at 80.85° S, 107.24° E. The highlighted row is the red line, to the core boundary under the magnetic pole.";
+
+    camera.position.copy(ll(-50, 150, R * 2.65));
+    controls.target.set(0, 0, 0);
+    controls.update();
+
+    window.addEventListener("resize", function () {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    (function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>
