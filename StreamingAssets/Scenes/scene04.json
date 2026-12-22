@@ -1,0 +1,220 @@
+{
+  "id": "scene04",
+  "title": "Scene 4 - Geo-Hub joins",
+  "video": "scene04.mp4",
+  "fps": 24,
+  "duration": 39.125,
+  "speakers": {
+    "Geo-Hub": "#FFD84A",
+    "Blue G": "#5AA9FF",
+    "Green G": "#9CCB5A",
+    "Jaffa": "#FFB347"
+  },
+  "subtitles": [
+    {
+      "id": "S04_L01",
+      "speaker": "Geo-Hub",
+      "text": "Hey everyone. Looking good. What are we doing today? Just ask Geo-Hub if you need any help on how to do the job",
+      "start": 3.3783,
+      "end": 11.3583
+    },
+    {
+      "id": "S04_L02",
+      "speaker": "Green G",
+      "text": "We need to sample this stockpile and report if it is ore or waste",
+      "start": 11.775,
+      "end": 15.195
+    },
+    {
+      "id": "S04_L03",
+      "speaker": "Geo-Hub",
+      "text": "OK I will give you some options but before I do let me check the assumptions",
+      "start": 15.6083,
+      "end": 20.1483
+    },
+    {
+      "id": "S04_L04",
+      "speaker": "Geo-Hub",
+      "text": "Click on any of the assumptions if you want more detail to add to the final report",
+      "start": 21.15,
+      "end": 25.65
+    },
+    {
+      "id": "S04_L05",
+      "speaker": "Green G",
+      "text": "It's a good start and at least we can tell our cross shift how we designed the program and we can follow up to document any changes",
+      "start": 26.4417,
+      "end": 33.4017
+    },
+    {
+      "id": "S04_L06",
+      "speaker": "Geo-Hub",
+      "text": "OK here is the draft sample plan",
+      "start": 33.8167,
+      "end": 36.2467
+    }
+  ],
+  "interactions": [
+    {
+      "id": "assumptions",
+      "type": "list",
+      "start": 20.0,
+      "pauseAt": 25.5,
+      "title": "Assumptions",
+      "items": [
+        {
+          "text": "There are 40 truck dumped piles and although there is some overlap we can still see each truck dump",
+          "detail": "PLACEHOLDER - more detail for assumption 1 will be added here."
+        },
+        {
+          "text": "Once the stockpiles are flattened we can only sample an average grade but if we sample now we can discriminate ore and waste",
+          "detail": "PLACEHOLDER - more detail for assumption 2 will be added here."
+        },
+        {
+          "text": "The ore-waste grade distinction is set by the cut-off grade authorised by Big Boss",
+          "detail": "PLACEHOLDER - more detail for assumption 3 will be added here."
+        },
+        {
+          "text": "At least 30 samples are required for a statistical estimate of the mean grade",
+          "detail": "PLACEHOLDER - more detail for assumption 4 will be added here."
+        },
+        {
+          "text": "30 samples is the standard laboratory batch not counting the QAQC samples you are going to add",
+          "detail": "PLACEHOLDER - more detail for assumption 5 will be added here."
+        },
+        {
+          "text": "The bigger the sample the less noise we will get in the assay range, 6 kg is better than 3 kg but it is more work and the sample bags may break",
+          "detail": "PLACEHOLDER - more detail for assumption 6 will be added here."
+        },
+        {
+          "text": "The particle size needs to be in a similar range 10-100 mm otherwise we will get a bias in grade created by sizing",
+          "detail": "PLACEHOLDER - more detail for assumption 7 will be added here."
+        }
+      ]
+    },
+    {
+      "id": "sample_plan",
+      "type": "list",
+      "start": 36.0833,
+      "pauseAt": 37.0833,
+      "title": "Draft sample plan",
+      "items": [
+        {
+          "text": "Use routine sample bags until we do a sampling study to justify changing. So use 3 kg capacity bags",
+          "detail": ""
+        },
+        {
+          "text": "Each sample bag is pre-numbered with indelible ink so there will be no missing sample numbers or duplicates",
+          "detail": ""
+        },
+        {
+          "text": "Site Operating Procedure for ROM sampling recommends 10-100 mm size particle sampling using a scoop capable of 1 kg sample - don't use a teaspoon",
+          "detail": ""
+        },
+        {
+          "text": "Take one sample from each stockpile avoiding the coarse outside rill so we may have to use a pick or shovel to get past that",
+          "detail": ""
+        },
+        {
+          "text": "Do not walk up ROM stockpiles for risk of trips and falls",
+          "detail": ""
+        },
+        {
+          "text": "Site Operating Procedures recommend field (ROM) duplicates every 20th sample",
+          "detail": ""
+        },
+        {
+          "text": "Suggest fixing sample numbers ending in 20, 40, 60 etc as the duplicates",
+          "detail": ""
+        },
+        {
+          "text": "Site Operating Procedures recommend 1:40 field blanks",
+          "detail": ""
+        },
+        {
+          "text": "Suggest fixing sample numbers ending in 35, 70 etc for blanks",
+          "detail": ""
+        },
+        {
+          "text": "Site Operating Procedures recommend use of beach sand for blanks with 3 kg of sand in each blank bag",
+          "detail": ""
+        },
+        {
+          "text": "Assemble all of the bags in lines before loading and sending to the laboratory",
+          "detail": ""
+        },
+        {
+          "text": "I will show you the sample despatch procedure when we get that far",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "type": "survey",
+      "at": 38.0,
+      "title": "Questions",
+      "speaker": "Geo-Hub",
+      "questions": [
+        {
+          "text": "What is the ROM?",
+          "detail": "The Run Of Mine stockpile is rock that is blasted and is en route to the processing centre. It has not yet had any form of crushing or screening so it will have a variety of particle sizes from dust to car size boulders. The ROM is often the first inspection point to determine there is dilution of the ore with host rock."
+        },
+        {
+          "text": "There are 40 distinct truckloads. Do you:",
+          "detail": "",
+          "options": [
+            {
+              "text": "Ignore them and just take 30 samples from anywhere to equal the laboratory batch size?",
+              "feedback": "Try again. The laboratory batch size is never going to be exactly equal to the number of samples that you want. Also, the approximate 40 truckloads are a useful way for you to spread the sampling and not be biased by a couple of truck loads."
+            },
+            {
+              "text": "Sample every second truck load to cut down on samples.",
+              "feedback": "This is a reasonable option. You will need to check that the truckloads which are not sampled are visually similar in fragmentation size and rock type to the adjacent truckloads that are sampled."
+            },
+            {
+              "text": "Sample every stockpile expecting that you will be submitting more than one but no more than two batches.",
+              "feedback": "This is reasonable and will cut down on time spent assessing which truckload to sample. It is still important to record the style of fragmentation and rock type in case one type returns assays above or below the expected grade."
+            }
+          ]
+        },
+        {
+          "text": "Why is fragmentation size important to record?",
+          "detail": "The fragmentation size is a function of rock strength and the explosive power used to break it. If a truckload has significantly different fragmentation size to the others it may be sourced from a different cycle of mining (e.g. underground mine sources may come from jumbo development or open stoping with significantly different ore and dilution characteristics)."
+        },
+        {
+          "text": "Why is rock type important to record?",
+          "detail": "Ore and host rocks are often different. They may be the same primary rock type but the mineralisation will introduce alteration, veining, sulphides and of course mineralisation."
+        },
+        {
+          "text": "Some of the truckloads are a long way to walk to, can I get smaller samples so it is easier to carry them back?",
+          "detail": "Imagine taking two very small samples from the same truckload, each sample is the size of a grain of sand. One is solid gold and the other has none. The assays will then return 100% gold and 0% gold. Both are wrong and the mean 50% is wrong. The bigger the sample you can take the better and so all of the samples should be close to maximum size."
+        },
+        {
+          "text": "Some rocks are too big to fit in the bag, can I break them up?",
+          "detail": "Not a good idea. Besides being a lot of extra work there is another reason. When blasting occurs the weaker rocks are often broken into smaller fragments. If we consistently sample the smaller weaker rock we will get more individual particles into our sample bag rather than breaking up a few big rocks. This also means that any sample bias introduced by particle size is consistent."
+        },
+        {
+          "text": "We know that the laboratory crusher/pulveriser size reduction allows for sub-sampling with more precision than we can achieve in the field. So why don’t we send them 10 kg from each truckload and they can sub-sample?",
+          "detail": "Even with a 10 kg sample from a 30 tonne truckload we are looking at 10/35,000 = 0.03% of a sub sample by weight. Instead of taking bigger and bigger samples we are better off understanding the grade range for a lighter sample ~3 kg. We can do that easily by taking a duplicate on some of the truckloads. That will tell us the grade variability we can expect with that ore and fragmentation."
+        },
+        {
+          "text": "Do you want to know more about laboratory analysis?",
+          "detail": "",
+          "link": {
+            "label": "Open the PDF",
+            "url": "https://github.com/Rockngeo/Mining-Sampling-Game/blob/main/The%20Elements%20of%20Geological%20Sampling.pdf"
+          }
+        },
+        {
+          "text": "Do you want to see a 3D model of the earth?",
+          "detail": "",
+          "link": {
+            "label": "Open the 3D earth",
+            "url": "earth-moon.html"
+          }
+        }
+      ]
+    }
+  ]
+}
